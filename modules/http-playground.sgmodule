@@ -1,0 +1,28 @@
+#!name = HTTP Playground (Pro)
+#!desc = Safe MitM, Header/URL rewrite and Map Local demos against httpbin.org
+
+# Notes:
+# - Requires Chute Pro (MitM, Header Rewrite, URL Rewrite, Map Local).
+# - Generate and trust a MitM CA certificate in your configuration and enable MitM before testing.
+# - This module only appends httpbin.org to the MitM hostname list; no other domains are decrypted.
+#
+# Test endpoints:
+#   https://httpbin.org/headers            Inspect the X-Chute-Demo request header
+#   https://httpbin.org/redirect-to-demo   Returns a 302 redirect to /get
+#   https://httpbin.org/mock/text          Returns a plain-text mock response
+#   https://httpbin.org/mock/json          Returns a JSON mock response (using the {{url}} template variable)
+#   https://httpbin.org/response-headers   Inspect the X-Chute-Module response header
+
+[MITM]
+hostname = %APPEND% httpbin.org
+
+[URL Rewrite]
+^https://httpbin\.org/redirect-to-demo https://httpbin.org/get 302
+
+[Header Rewrite]
+^https://httpbin\.org header-add X-Chute-Demo chute-modules
+^https://httpbin\.org header-response-add X-Chute-Module chute-modules
+
+[Map Local]
+^https://httpbin\.org/mock/text data-type=text data="hello from chute-modules" header="Content-Type: text/plain; charset=utf-8" status-code=200
+^https://httpbin\.org/mock/json base64="eyJzb3VyY2UiOiJjaHV0ZS1tb2R1bGVzIiwidXJsIjoie3t1cmx9fSJ9" header="Content-Type: application/json; charset=utf-8" status-code=200

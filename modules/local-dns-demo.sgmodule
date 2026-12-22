@@ -1,0 +1,13 @@
+#!name = Local DNS Demo
+#!desc = Example host mappings and per-domain DNS servers using reserved .test and .example names
+
+# Notes:
+# - Uses [Host] only; works on the free tier.
+# - .test and .example are reserved domains and will not affect real sites; replace them with your own internal domains and addresses.
+# - *.corp.example matches subdomains only, not corp.example itself; add another line if you need the root domain too.
+
+[Host]
+app.local.test = 127.0.0.1
+api.local.test = 10.0.0.20
+*.corp.example = server:10.0.0.53
+*.dev.example = server:https://dns.google/dns-query

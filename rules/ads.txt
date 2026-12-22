@@ -1,0 +1,24 @@
+# Sample ad domain rule set (policy-free; use with RULE-SET)
+DOMAIN-SUFFIX,doubleclick.net
+DOMAIN-SUFFIX,googlesyndication.com
+DOMAIN-SUFFIX,googleadservices.com
+DOMAIN-SUFFIX,adservice.google.com
+DOMAIN-SUFFIX,adsafeprotected.com
+DOMAIN-SUFFIX,moatads.com
+DOMAIN-SUFFIX,amazon-adsystem.com
+DOMAIN-SUFFIX,adnxs.com
+DOMAIN-SUFFIX,criteo.com
+DOMAIN-SUFFIX,criteo.net
+DOMAIN-SUFFIX,taboola.com
+DOMAIN-SUFFIX,outbrain.com
+DOMAIN-SUFFIX,pubmatic.com
+DOMAIN-SUFFIX,rubiconproject.com
+DOMAIN-SUFFIX,openx.net
+DOMAIN-SUFFIX,quantserve.com
+DOMAIN-SUFFIX,adcolony.com
+DOMAIN-SUFFIX,applovin.com
+DOMAIN-SUFFIX,adroll.com
+DOMAIN-SUFFIX,smartadserver.com
+DOMAIN-SUFFIX,teads.tv
+DOMAIN-SUFFIX,yieldmo.com
+DOMAIN-SUFFIX,zemanta.com

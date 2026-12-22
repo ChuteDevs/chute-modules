@@ -1,0 +1,22 @@
+# Sample privacy/analytics domain rule set (policy-free; use with RULE-SET)
+# Blocking crash-reporting domains may affect app diagnostics; remove lines as needed.
+DOMAIN-SUFFIX,google-analytics.com
+DOMAIN-SUFFIX,googletagmanager.com
+DOMAIN-SUFFIX,analytics.google.com
+DOMAIN-SUFFIX,app-measurement.com
+DOMAIN-SUFFIX,firebaselogging.googleapis.com
+DOMAIN-SUFFIX,crashlytics.com
+DOMAIN-SUFFIX,appsflyer.com
+DOMAIN-SUFFIX,adjust.com
+DOMAIN-SUFFIX,branch.io
+DOMAIN-SUFFIX,sentry.io
+DOMAIN-SUFFIX,mixpanel.com
+DOMAIN-SUFFIX,amplitude.com
+DOMAIN-SUFFIX,segment.io
+DOMAIN-SUFFIX,segment.com
+DOMAIN-SUFFIX,fullstory.com
+DOMAIN-SUFFIX,hotjar.com
+DOMAIN-SUFFIX,clarity.ms
+DOMAIN-SUFFIX,matomo.cloud
+DOMAIN-SUFFIX,heap.io
+DOMAIN-SUFFIX,optimizely.com

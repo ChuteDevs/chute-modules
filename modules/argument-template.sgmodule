@@ -1,0 +1,15 @@
+#!name = Argument Template
+#!desc = Demonstrates #!arguments defaults and [General] list merging
+#!arguments = corpdomain:corp.example, corpcidr:10.20.0.0/16
+
+# Notes:
+# - Chute currently has no UI to override module arguments, so {{{variable}}} always expands to the defaults in #!arguments.
+# - Always write %APPEND% or %INSERT% for list options in [General]. A plain value is appended in
+#   some Chute versions and replaces the whole list in newer ones.
+# - Replace corp.example and 10.20.0.0/16 with your own internal domain and subnet.
+
+[General]
+skip-proxy = %APPEND% {{{corpdomain}}}, {{{corpcidr}}}
+
+[Rule]
+DOMAIN-SUFFIX,{{{corpdomain}}},DIRECT
