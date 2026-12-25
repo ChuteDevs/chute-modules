@@ -7,7 +7,7 @@ A fail-closed baseline for networks with active DPI, DNS tampering, or aggressiv
 - TLS-based obfuscated proxy transports (VLESS + REALITY, Trojan + TLS) instead of plain or unencrypted protocols;
 - encrypted DNS sent through the proxy tunnel, plus DNS hijacking for apps that use hard-coded resolvers;
 - QUIC blocked globally so HTTP/3 falls back to TCP, and UDP rejected instead of silently falling back to `DIRECT`;
-- a single `FINAL` rule that sends everything except local/loopback traffic through the proxy;
+- a single `FINAL` rule that sends everything except local/loopback traffic through the proxy, with the default direct route for Apple system services (`bypass-system`) turned off;
 - remote control surfaces left disabled by default.
 
 > [!IMPORTANT]
@@ -28,15 +28,16 @@ A fail-closed baseline for networks with active DPI, DNS tampering, or aggressiv
 
 ## How the Pieces Work Together
 
-- **Encrypted DNS through the proxy**: `doh` and `dot` entries carry `#proxy=Main-Proxy`, so DNS queries are sent over the proxy tunnel; `hijack-dns = *:53` intercepts apps that bypass system DNS and use their own resolver. Because DNS depends on the proxy, a proxy outage fails closed (no direct DNS fallback) rather than leaking queries.
+- **Encrypted DNS through the proxy**: `doh` and `dot` entries carry `#proxy=Main-Proxy`, so DNS queries are sent over the proxy tunnel; `hijack-dns = *:53` intercepts apps that bypass system DNS and use their own resolver. Because DNS depends on the proxy, a proxy outage fails closed (no direct DNS fallback) rather than leaking queries. This holds only while these two are the profile's only resolvers: a `dns-server` entry (including `system`) or a `fallback-dns-server` entry without `#proxy` is asked directly whenever the encrypted servers give no answer, so do not add one.
 - **QUIC and UDP**: `block-quic = on` rejects detected QUIC flows (including HTTP/3) everywhere, which makes compatible clients fall back to TCP over the proxy. `udp-policy-not-supported-behaviour = REJECT` prevents UDP from silently going direct when the selected proxy cannot relay it.
 - **Fail-closed routing**: only `RULE-SET,LAN,DIRECT` and `.local` are direct; `FINAL,Main-Proxy` sends all other traffic to the proxy chain. Do not add public-domain `DIRECT` rules or `skip-proxy` entries for public hosts.
+- **No built-in Apple bypass**: `bypass-system` is on by default. It appends a fixed list of Apple hostnames (push, iCloud gateway, captive-portal check, OCSP, and similar) to `skip-proxy` and adds `IP-CIDR,17.0.0.0/8,DIRECT,no-resolve` just before `FINAL`. The profile sets `bypass-system = false`, so those requests follow `FINAL` like everything else and Apple system services depend on the proxy too. If you remove that line, expect direct connections to Apple hosts and `17.0.0.0/8` in step 5 below.
 - **No control listeners**: `external-controller-access`, `external-http-controller`, and `external-mcp-server` are intentionally not enabled. If you enable one later, bind it to loopback or a private overlay with a strong secret; none of these control channels is encrypted.
 - **No interception**: do not enable MitM, Replica, or install a custom CA on hostile networks. This profile leaves them off.
 
 ## Setup and Verification
 
-1. Create a separate test profile from `profile.conf` and replace all placeholders. Validate it in the app (fix any config errors before connecting).
+1. Create a separate test profile from `profile.conf` and replace all placeholders (a second profile needs Chute Pro; without it, back up your current profile and replace it). Validate it in the app (fix any config errors before connecting).
 2. Start Chute and verify the proxy is selected: **Web console → Policies**, Dashboard, or `chute policy list --members`.
 3. Verify routing: `chute rule match example.com` should show that `FINAL` sends it to `Main-Proxy`; LAN hosts should match the `LAN` rule set and go `DIRECT`.
 4. Verify DNS: open the Web console DNS page or run `chute dns query example.com`; answers should come from the encrypted resolver through the proxy, not the local network resolver. Apps' hard-coded DNS queries should be captured by `hijack-dns`.

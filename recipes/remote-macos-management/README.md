@@ -17,7 +17,7 @@ The target device keeps running Chute normally; this recipe only enables the con
 |---|---|---|---|
 | Chute Dashboard | `external-controller-access = password@0.0.0.0:6155` | Chute Dashboard app | Binary control channel; supports USB for iOS/Android and network for iOS/tvOS/Android/Mac |
 | CLI + Web console + REST API | `external-http-controller = 0.0.0.0:9090`, `external-http-secret = <token>`, `external-http-ui = true` | `chute` CLI (bundled with Chute Mac), browser | Plaintext HTTP; requires a strong secret on non-loopback binds |
-| MCP | `external-mcp-server = 0.0.0.0:6180` (same token as HTTP API) | `chute mcp` or an MCP client | Optional; free service, but Pro features remain gated on the target |
+| MCP | `external-mcp-server = 0.0.0.0:6180` (same token as HTTP API) | `chute mcp --url …` or an MCP client | Optional; free service, but Pro features remain gated on the target |
 
 > [!WARNING]
 > None of these control surfaces is encrypted. Bind them only to loopback, a trusted LAN, or a private overlay such as Tailscale or WireGuard, and never port-forward them from the internet.
@@ -54,9 +54,9 @@ external-http-ui = true
 
 ### Per-platform notes
 
-- **iPhone/iPad**: open **Configuration editor → External Controller**, enable **External Controller Access**, set the port and a strong password. Keep **Allow via Wi-Fi** off if you only connect over USB (Dashboard still works over USB; the companion USB port is `port + 1`). Enable it only when you need network access from Dashboard.
+- **iPhone/iPad**: open **Configuration editor → External Controller**, enable **External Controller Access**, set the port and a strong password. Keep **Allow Access From Wi-Fi** off if you only connect over USB (Dashboard still works over USB; the companion USB port is `port + 1`). Enable it only when you need network access from Dashboard.
 - **Android**: same External Controller settings. For USB, `password@127.0.0.1:6170` is enough and Dashboard runs `adb forward`; for network access use `password@0.0.0.0:6170` with Wi-Fi access enabled. CLI/Web console need `external-http-controller` plus an explicit secret when bound beyond loopback.
-- **Apple TV**: configure in the config editor (**General → MCP/HTTP API** settings for the shared secret) or via the uploaded config; there is no USB channel for tvOS Dashboard, so use network access. For a home proxy setup, see [`../apple-tv-home-proxy/`](../apple-tv-home-proxy/).
+- **Apple TV**: there is no USB channel for tvOS Dashboard, so use network access. In the configuration editor open **External Controller**, enable **External Controller Access**, set the port and a strong password, and turn **Allow Access From Wi-Fi** on. The MCP server and the secret it shares with the HTTP API are under **Configuration Edit → GENERAL → MCP Server**. Set `external-http-controller` and `external-http-ui` in the configuration file before you import it. For a home proxy setup, see [`../apple-tv-home-proxy/`](../apple-tv-home-proxy/).
 - **Mac**: put the keys in the profile's `[General]` section. Chute Mac's own Dashboard and CLI need no `external-controller-access` to control the local Mac; enable the HTTP API for `chute` (**Misc → Command Line Tool**).
 
 ## Mac Side
@@ -104,7 +104,7 @@ Add `--json` or `--raw` for scripts and automation; `chute --remote tv ...` also
 
 ### 4. Chute Dashboard
 
-Open **Chute Dashboard** on the Mac, choose **Connect Remote Device**, and enter the target's LAN IP, the port you configured for `external-controller-access` (`6155` in the example snippet), and the password. For iPhone, connect via USB if Wi-Fi access is off; for Android, USB uses `adb`. Dashboard lets you inspect connections, view captured bodies (Pro), add runtime rewrite/MitM rules, export HAR/CSV, and switch between multiple connected devices.
+Open **Chute Dashboard** on the Mac, choose **Connect to Remote Machine**, and enter the target's LAN IP, the port you configured for `external-controller-access` (`6155` in the example snippet), and the password. For an iPhone with **Allow Access From Wi-Fi** off, or an Android device reached through `adb`, choose **Connect via USB** instead. Dashboard lets you inspect connections, view captured bodies (Pro), add runtime rewrite/MitM rules, export HAR/CSV, and switch between multiple connected devices.
 
 ### 5. Web console
 
@@ -112,7 +112,17 @@ With `external-http-controller` enabled, open `http://<target-ip>:9090` in a bro
 
 ### 6. MCP (optional)
 
-Set `external-mcp-server = 0.0.0.0:6180` on the target and use the same `external-http-secret` as the bearer token. Clients supporting Streamable HTTP connect to `http://<target-ip>:6180/mcp` with `Authorization: Bearer <token>`; for stdio-only clients use `chute mcp` on the Mac. Keep `external-mcp-mask-secrets = true` (the default) so credentials are not exposed to the agent. MCP does not bypass Pro gating on the target device.
+Set `external-mcp-server = 0.0.0.0:6180` on the target and use the same `external-http-secret` as the bearer token. Clients supporting Streamable HTTP connect to `http://<target-ip>:6180/mcp` with `Authorization: Bearer <token>`.
+
+For stdio-only clients, run `chute mcp` on the Mac as a relay and point it at the target. Without `--url` it talks to Chute on the Mac itself, not to the remote device:
+
+```bash
+chute mcp --url http://192.168.1.50:6180/mcp --token-file ~/.config/chute/tv.token
+```
+
+The token comes from `--token-file` or the `CHUTE_MCP_TOKEN` environment variable; `chute mcp` refuses `--token` and `--token-stdin`.
+
+Keep `external-mcp-mask-secrets = true` (the default) so credentials are not exposed to the agent. MCP does not bypass Pro gating on the target device.
 
 ## Security Checklist
 

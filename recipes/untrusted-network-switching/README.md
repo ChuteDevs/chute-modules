@@ -28,7 +28,7 @@ Replace the placeholder proxies (`Edge-Reality`, `Edge-Trojan`), the SSID (`Home
 - **SSID/subnet features** are available on iOS, macOS, and Android (Chute Android requires location or nearby Wi-Fi permission; macOS 14+ requires location permission for Wi-Fi names; iOS needs the relevant location permission). Entries are preserved on Apple TV but ignored there; `Network-Group` always uses `default` on tvOS, so the profile is deliberately fail-safe.
 - On iOS, wildcard SSID entries and `BSSID:`/`ROUTER:` entries cannot be expressed as On-Demand rules for `suspend=true`; this recipe uses `subnet` groups and per-network DNS instead of suspend.
 - An SSID is easy to spoof: a rogue access point can advertise `"Home Wi-Fi"`. For stronger matching, add `BSSID:<your-ap-mac>` or `ROUTER:<your-gateway-ip>` entries before the `TYPE:WIFI` fallback and remove the plain SSID match if needed. Prefer WPA3/WPA2-Enterprise on trusted networks.
-- Multiple profiles on iOS require Chute Pro, but this base configuration uses no Pro-only feature. If you later add MitM/scripts/rewrites, those require Chute Pro.
+- Keeping more than one profile requires Chute Pro on every platform (iOS, tvOS, macOS, and Android), but this base configuration uses no Pro-only feature. If you later add MitM/scripts/rewrites, those require Chute Pro.
 - Do not enable MitM or install a MitM CA while using untrusted networks; this recipe leaves MitM disabled.
 
 ## Verification

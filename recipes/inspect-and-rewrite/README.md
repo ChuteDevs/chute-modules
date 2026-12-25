@@ -14,7 +14,7 @@ The included `profile.conf` uses `httpbin.org` as a safe demo target, so you can
 
 - **Chute Pro**: MitM, Replica body capture, URL/Header/Body rewrite, Map Local, and JavaScript scripts all require Chute Pro.
 - A test profile and a test device; avoid enabling MitM on your daily profile until you are ready.
-- Ability to generate and trust a MitM CA certificate in Chute (**Config editor → MitM**).
+- Ability to generate and trust a MitM CA certificate in Chute (**Config editor → MitM**). Chute tvOS cannot generate or install one; see step 2 for Apple TV.
 
 > [!IMPORTANT]
 > Only inspect or modify apps and APIs you own or have permission to test. See [Boundaries](#boundaries).
@@ -34,12 +34,12 @@ Copy `profile.conf` into a new profile in Chute and replace the script paths. It
 
 ### 2. Generate and trust the MitM CA
 
-In the configuration editor open **MitM** and generate a new CA certificate, then trust it on the device:
+On iOS, macOS, and Android, open **MitM** in the configuration editor and generate a new CA certificate, then trust it on the device. Apple TV works differently; see the last item.
 
 - **iOS**: install the certificate profile, then enable full trust under **Settings → General → About → Certificate Trust Settings**.
 - **macOS**: Chute can install the CA into the system keychain for you.
 - **Android**: user-installed CAs are not trusted by apps targeting Android 7+ unless the app opts in; use a test device/app that accepts user CAs or a macOS/iOS test device.
-- **Apple TV**: there is no MitM toggle row in the tvOS UI; `enable = true` in `[MITM]` (as in the profile) or the API/Dashboard toggle controls it, and the CA still has to be in place.
+- **Apple TV**: Chute tvOS cannot generate, import, export, or install a CA. Create the CA in Chute Mac, put the same `ca-p12` and `ca-passphrase` into the Apple TV's configuration, and deliver the certificate (Chute Mac's **Export the Certificate** saves it as a `.pem`) to the Apple TV with MDM or Apple Configurator. There is also no MitM switch in the tvOS UI: `enable = true` in `[MITM]` (as in the profile) or the Dashboard/API toggle turns decryption on.
 
 ### 3. Find the app's hosts
 
